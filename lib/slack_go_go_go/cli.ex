@@ -1,10 +1,12 @@
 defmodule SlackGoGoGo.CLI do
   @moduledoc """
-  Pure, unit-testable formatting helpers for the `mix slack_go_go_go.*` tasks.
+  Helpers shared by the `mix slack_go_go_go.*` tasks.
 
-  Everything here is a plain function (no `Mix` shell, no app start), so the
-  formatting is testable in isolation. Tasks call these and forward the result (and
-  every rendered string) through `redact/1` so Slack tokens never reach the terminal.
+  The formatting functions (`format_table/2`, `format_report/1`, `format_status/1`)
+  are pure and unit-testable in isolation. `ensure_started/0` is the one exception:
+  it loads `config/runtime.exs` and starts the application for the tasks that need
+  the Slack session. Tasks forward every rendered string through `redact/1` so Slack
+  tokens never reach the terminal.
   """
 
   alias SlackGoGoGo.Workflow.Runner.Report
@@ -102,6 +104,20 @@ defmodule SlackGoGoGo.CLI do
   @spec redact(String.t()) :: String.t()
   def redact(string) when is_binary(string) do
     Regex.replace(@redact_regex, string, "[redacted]")
+  end
+
+  @doc """
+  Loads `config/runtime.exs` and starts the application.
+
+  Custom Mix tasks do **not** load `config/runtime.exs` (only `mix run` and
+  `mix test` do), so secrets from `.env`/the environment would otherwise never be
+  read. Running the `app.config` task first mirrors what `mix run` does; it is a
+  no-op when the config has already been loaded (e.g. under `mix test`).
+  """
+  @spec ensure_started() :: {:ok, [atom()]} | {:error, term()}
+  def ensure_started do
+    Mix.Task.run("app.config")
+    Application.ensure_all_started(:slack_go_go_go)
   end
 
   # -- table rendering -----------------------------------------------------------

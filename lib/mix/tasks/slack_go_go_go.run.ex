@@ -22,7 +22,7 @@ defmodule Mix.Tasks.SlackGoGoGo.Run do
   def run(args) do
     {opts, params, _invalid} = OptionParser.parse(args, strict: [dry_run: :boolean, dir: :string])
 
-    {:ok, _} = Application.ensure_all_started(:slack_go_go_go)
+    {:ok, _} = CLI.ensure_started()
 
     name = parse_name!(params)
     workflows = load_workflows!(opts[:dir])

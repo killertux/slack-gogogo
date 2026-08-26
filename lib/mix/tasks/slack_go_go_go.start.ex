@@ -18,7 +18,7 @@ defmodule Mix.Tasks.SlackGoGoGo.Start do
 
   @impl true
   def run(_args) do
-    {:ok, _} = Application.ensure_all_started(:slack_go_go_go)
+    {:ok, _} = CLI.ensure_started()
 
     status = Scheduler.status()
 
