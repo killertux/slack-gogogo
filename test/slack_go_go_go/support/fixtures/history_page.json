@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "messages": [
+    {
+      "type": "message",
+      "ts": "1700000000.000100",
+      "user": "U0123456789",
+      "text": "First message",
+      "thread_ts": "1700000000.000100",
+      "reactions": [{ "name": "eyes", "users": ["U1"], "count": 1 }]
+    }
+  ],
+  "has_more": true,
+  "response_metadata": { "next_cursor": "bmV4dF9jdXJzb3I=" }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "message",
+  "ts": "1700000000.000100",
+  "user": "U0123456789",
+  "text": "Hello from the fixture",
+  "thread_ts": "1699999999.000100",
+  "reactions": [
+    { "name": "thumbsup", "users": ["U1", "U2"], "count": 2 },
+    { "name": "heart", "users": ["U3"], "count": 1 }
+  ]
+}
