@@ -159,6 +159,7 @@ halts the workflow); **actions** are best-effort and honour `dry_run`.
 | `:slack_remove_reaction` | action | `reaction`*, `channel` (defaults to each message's channel) |
 | `:slack_post_message` | action | `channel`*, `text`* |
 | `:slack_reply_in_thread` | action | `channel`*, `thread_ts`*, `text`* |
+| `:slack_forward_messages` | action | `channel`* (destination), `prefix` (optional) — posts each message's text verbatim |
 | `:http_request` | action | `method`* (`:get/:post/:put/:patch/:delete/:head/:options`), `url`*, `headers` (keyword), `json` (map), `body` (string) |
 | `:log` | action | `message`*, `level` (default `:info`) |
 
