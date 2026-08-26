@@ -151,7 +151,7 @@ halts the workflow); **actions** are best-effort and honour `dry_run`.
 
 | type | kind | options |
 |------|------|---------|
-| `:slack_fetch_messages` | source | `channel`* (id), `user` (`:me`\|id), `limit`, `max_pages`, `resolve_thread_roots` (bool, default `false`), `since` (`:last_run`), `oldest`, `latest` |
+| `:slack_fetch_messages` | source | `channel`* (id), `user` (`:me`\|id), `limit`, `max_pages`, `resolve_thread_roots` (bool, default `false`), `since` (`:last_run`), `within` (default `"12h"`), `oldest`, `latest` |
 | `:slack_fetch_thread_replies` | source | `channel`*, `thread_ts`*, `max_pages` |
 | `:filter` | filter | `where`* (`%Rule{}`) |
 | `:transform` | transform | `values`* (keyword: `:messages_count` \| `:messages` \| literal) |

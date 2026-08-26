@@ -66,7 +66,11 @@ defmodule SlackGoGoGo.Steps.Slack.ForwardMessagesTest do
 
     assert {:ok, ctx} = ForwardMessages.run(ctx, channel: "C2")
     assert ctx.results[:forwarded] == 0
-    assert Enum.sort(ctx.results[:errors]) == [{"1.0", :channel_not_found}, {"2.0", :channel_not_found}]
+
+    assert Enum.sort(ctx.results[:errors]) == [
+             {"1.0", :channel_not_found},
+             {"2.0", :channel_not_found}
+           ]
   end
 
   defp msg(ts, text), do: %Message{ts: ts, user: "U1", text: text, channel: "C1"}

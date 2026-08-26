@@ -38,7 +38,8 @@ defmodule SlackGoGoGo.Workflow.SchedulerTest do
     assert report.status == :ok
     assert report.workflow == "scheduled"
     assert report.results[:count] == 1
-    assert FakeClient.calls(:conversations_history) == [%{"channel" => "C1"}]
+    assert [%{"channel" => "C1", "oldest" => oldest}] = FakeClient.calls(:conversations_history)
+    assert is_binary(oldest)
   end
 
   test "run_now returns :not_found for an unknown workflow" do

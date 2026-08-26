@@ -14,18 +14,24 @@ defmodule SlackGoGoGo.Steps.Slack.FetchMessagesTest do
   end
 
   test "fetches history, sets the message set and count" do
-    assert {:ok, ctx} = FetchMessages.run(Context.new(), channel: "C1")
+    ctx = Context.new(vars: %{now: DateTime.from_unix!(1_700_000_000)})
+
+    assert {:ok, ctx} = FetchMessages.run(ctx, channel: "C1")
     assert length(ctx.messages) == 2
     assert ctx.results[:count] == 2
-    assert FakeClient.calls(:conversations_history) == [%{"channel" => "C1"}]
+
+    assert FakeClient.calls(:conversations_history) ==
+             [%{"channel" => "C1", "oldest" => "1699956800"}]
   end
 
   test "passes limit and max_pages through to history" do
+    ctx = Context.new(vars: %{now: DateTime.from_unix!(1_700_000_000)})
+
     assert {:ok, _ctx} =
-             FetchMessages.run(Context.new(), channel: "C1", limit: 10, max_pages: 3)
+             FetchMessages.run(ctx, channel: "C1", limit: 10, max_pages: 3)
 
     assert FakeClient.calls(:conversations_history) ==
-             [%{"channel" => "C1", "limit" => 10}]
+             [%{"channel" => "C1", "limit" => 10, "oldest" => "1699956800"}]
   end
 
   test "filters by an explicit user id" do
@@ -154,6 +160,15 @@ defmodule SlackGoGoGo.Steps.Slack.FetchMessagesTest do
                [%{"channel" => "C1", "oldest" => "50.0", "latest" => "60.0"}]
     end
 
+    test "within: overrides the default 12h window" do
+      ctx = Context.new(vars: %{now: DateTime.from_unix!(1_700_000_000)})
+
+      assert {:ok, _ctx} = FetchMessages.run(ctx, channel: "C1", within: "1h")
+
+      assert FakeClient.calls(:conversations_history) ==
+               [%{"channel" => "C1", "oldest" => "1699996400"}]
+    end
+
     test "advances the cursor to the newest fetched ts after a last_run fetch" do
       ctx =
         Context.new(workflow: Workflow.new(name: "hermetic_wf"), state: %{high_water_ts: "1.0"})
@@ -197,11 +212,17 @@ defmodule SlackGoGoGo.Steps.Slack.FetchMessagesTest do
       assert ctx.messages == []
     end
 
-    test "a nil cursor (first run) sends no oldest" do
-      ctx = Context.new(workflow: Workflow.new(name: "hermetic_wf"))
+    test "a nil cursor (first run) falls back to the default 12h window" do
+      ctx =
+        Context.new(
+          workflow: Workflow.new(name: "hermetic_wf"),
+          vars: %{now: DateTime.from_unix!(1_700_000_000)}
+        )
 
       assert {:ok, _ctx} = FetchMessages.run(ctx, channel: "C1", since: :last_run)
-      assert FakeClient.calls(:conversations_history) == [%{"channel" => "C1"}]
+
+      assert FakeClient.calls(:conversations_history) ==
+               [%{"channel" => "C1", "oldest" => "1699956800"}]
     end
 
     test "does not advance the cursor when no messages are returned" do
@@ -264,6 +285,8 @@ defmodule SlackGoGoGo.Steps.Slack.FetchMessagesTest do
                  [channel: "C1", since: :last_run, oldest: "1.0", latest: "2.0"],
                  schema
                )
+
+      assert {:ok, _} = NimbleOptions.validate([channel: "C1", within: "24h"], schema)
     end
 
     test "rejects missing required channel and bad types" do
@@ -277,6 +300,7 @@ defmodule SlackGoGoGo.Steps.Slack.FetchMessagesTest do
 
       assert {:error, _} = NimbleOptions.validate([channel: "C1", since: :daily], schema)
       assert {:error, _} = NimbleOptions.validate([channel: "C1", oldest: 12], schema)
+      assert {:error, _} = NimbleOptions.validate([channel: "C1", within: 12], schema)
     end
   end
 

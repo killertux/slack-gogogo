@@ -42,12 +42,14 @@ defmodule SlackGoGoGo.Workflow.RunnerTest do
     assert Enum.all?(report.steps, &is_integer(&1.duration_ms))
 
     # The Slack calls happened in exactly this order.
-    assert FakeClient.calls_all() == [
-             {:conversations_history, %{"channel" => "C1"}},
+    assert [
+             {:conversations_history, %{"channel" => "C1", "oldest" => oldest}},
              {:reactions_add,
               %{"name" => "white_check_mark", "channel" => "C1", "timestamp" => "1.0"}},
              {:chat_post_message, %{"channel" => "C1", "text" => "Tagged 1 messages"}}
-           ]
+           ] = FakeClient.calls_all()
+
+    assert is_binary(oldest)
   end
 
   test "scenario 2: tag-missing-done reacts only the reply lacking :done:" do
@@ -148,7 +150,8 @@ defmodule SlackGoGoGo.Workflow.RunnerTest do
     assert {:ok, report} = Runner.run(wf, dry_run: true)
 
     # The source read still happens; the actions are logged, not sent.
-    assert FakeClient.calls(:conversations_history) == [%{"channel" => "C1"}]
+    assert [%{"channel" => "C1", "oldest" => oldest}] = FakeClient.calls(:conversations_history)
+    assert is_binary(oldest)
     assert FakeClient.calls(:reactions_add) == []
     assert FakeClient.calls(:chat_post_message) == []
     assert report.results[:reactions_added] == 1

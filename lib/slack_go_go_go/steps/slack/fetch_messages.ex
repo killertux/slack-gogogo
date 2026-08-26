@@ -8,6 +8,12 @@ defmodule SlackGoGoGo.Steps.Slack.FetchMessages do
   can match against root text. A failed root fetch is logged and skipped
   (best-effort), but an unfetchable history **halts** the workflow.
 
+  By default the fetch is bounded to the last 12 hours (`oldest = now − 12h`;
+  `latest` stays unset so Slack defaults it to now), so a channel with a long
+  history never returns a huge backlog. Override with `within: "1h"` / `within:
+  "7d"`, or set `oldest`/`latest` explicitly. `since: :last_run` still takes
+  precedence over the window.
+
   ## Delta fetching
 
   With `since: :last_run` the step reads the workflow's stored high-water `ts`
@@ -20,7 +26,10 @@ defmodule SlackGoGoGo.Steps.Slack.FetchMessages do
 
   @behaviour SlackGoGoGo.Workflow.Step
 
+  @default_window "12h"
+
   alias SlackGoGoGo.Message
+  alias SlackGoGoGo.Rules
   alias SlackGoGoGo.Slack.Api
   alias SlackGoGoGo.Slack.Auth
   alias SlackGoGoGo.Workflow.Context
@@ -37,6 +46,7 @@ defmodule SlackGoGoGo.Steps.Slack.FetchMessages do
         max_pages: [type: :non_neg_integer],
         resolve_thread_roots: [type: :boolean, default: false],
         since: [type: {:in, [:last_run]}],
+        within: [type: :string],
         oldest: [type: :string],
         latest: [type: :string]
       ]
@@ -45,7 +55,7 @@ defmodule SlackGoGoGo.Steps.Slack.FetchMessages do
   @impl true
   def run(%Context{} = ctx, opts) do
     channel = opts[:channel]
-    oldest = resolve_since(opts[:since], ctx) || opts[:oldest]
+    oldest = resolve_since(opts[:since], ctx) || opts[:oldest] || window_oldest(ctx, opts)
 
     with {:ok, raw_messages, _meta} <- Api.history(channel, fetch_opts(opts, oldest)) do
       messages = filter_user(raw_messages, opts[:user])
@@ -91,6 +101,15 @@ defmodule SlackGoGoGo.Steps.Slack.FetchMessages do
   end
 
   defp resolve_since(_since, _ctx), do: nil
+
+  # The default `oldest` bound: `now - within` (default 12h). `now` comes from
+  # `ctx.vars[:now]` when injected (hermetic tests), else the wall clock.
+  defp window_oldest(ctx, opts) do
+    window = opts[:within] || @default_window
+    to_string(DateTime.to_unix(now(ctx)) - Rules.parse_duration(window))
+  end
+
+  defp now(ctx), do: Map.get(ctx.vars, :now) || DateTime.utc_now()
 
   defp maybe_advance_cursor(%Context{} = ctx, :last_run, messages) do
     name = ctx.workflow && ctx.workflow.name
