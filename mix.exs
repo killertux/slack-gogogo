@@ -32,6 +32,7 @@ defmodule SlackGoGoGo.MixProject do
       {:jason, "~> 1.4"},
       {:quantum, "~> 3.5"},
       {:nimble_options, "~> 1.1"},
+      {:dotenvy, "~> 1.1"},
       # dev / test only
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev], runtime: false},

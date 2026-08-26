@@ -17,7 +17,7 @@ of small, personal workflows you'd otherwise do by hand.
 mix deps.get
 ```
 
-1. Export your Slack credentials (see [Getting a token](#getting-a-token)).
+1. Add your Slack credentials to a `.env` file — copy [`.env.example`](.env.example) and fill it in (see [Getting a token](#getting-a-token)).
 2. Verify with `mix slack_go_go_go.ping`.
 3. Copy and edit one of the two shipped examples under [`workflows/`](workflows/):
    - `react_and_forward.exs` — tick your recent messages and forward a summary.
@@ -45,6 +45,10 @@ there; `validate`, `list`, and `run` all load the directory fresh.
 
 SlackGoGoGo supports either the **session** token (what the desktop/web client uses)
 or a **bot** token.
+
+The simplest way to provide them is a `.env` file: copy [`.env.example`](.env.example)
+to `.env`, fill in the values, and the app loads it at boot (already-exported shell
+variables take precedence).
 
 ### Session mode (`xoxc-` + the `d` cookie)
 
@@ -93,9 +97,9 @@ rejected, try setting the base URL to https://api.slack.com/api/ via the
 ```
 
 **Security note:** the session token is a *full-power* credential for your account.
-Keep it in the environment only — **never** commit it, and do not paste it into a
-workflow file. All CLI output is redacted so a leaked token in a log line never
-reaches the terminal.
+Keep it in `.env` (which is git-ignored) or the environment — **never** commit it, and
+do not paste it into a workflow file. All CLI output is redacted so a leaked token in
+a log line never reaches the terminal.
 
 ---
 

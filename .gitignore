@@ -39,3 +39,8 @@ slack_go_go_go-*.tar
 # Local tooling home (MIX_HOME / HEX_HOME) kept out of the repo
 /.mix-home/
 /.hex-home/
+
+# Local env files (secrets). Track the template, not real values.
+.env
+.env.*
+!.env.example
