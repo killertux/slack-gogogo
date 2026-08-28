@@ -151,8 +151,6 @@ defmodule SlackGoGoGo.Workflow.Workflow do
     |> Enum.count(&match?(%StepSpec{name: ^name}, &1)) > 1
   end
 
-  defp duplicate_name?(_spec, _steps), do: false
-
   defp validate_options(%StepSpec{} = spec, index) do
     schema = Step.resolve!(spec.type).schema()
 
