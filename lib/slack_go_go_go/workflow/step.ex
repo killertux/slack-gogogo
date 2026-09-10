@@ -34,6 +34,7 @@ defmodule SlackGoGoGo.Workflow.Step do
     slack_post_message: SlackGoGoGo.Steps.Slack.PostMessage,
     slack_reply_in_thread: SlackGoGoGo.Steps.Slack.ReplyInThread,
     slack_forward_messages: SlackGoGoGo.Steps.Slack.ForwardMessages,
+    transform_messages: SlackGoGoGo.Steps.TransformMessages,
     http_request: SlackGoGoGo.Steps.HttpRequest,
     log: SlackGoGoGo.Steps.Log
   }

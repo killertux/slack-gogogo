@@ -12,11 +12,12 @@ defmodule SlackGoGoGo.Workflow.StepTest do
   alias SlackGoGoGo.Steps.Slack.RemoveReaction
   alias SlackGoGoGo.Steps.Slack.ReplyInThread
   alias SlackGoGoGo.Steps.Transform
+  alias SlackGoGoGo.Steps.TransformMessages
   alias SlackGoGoGo.Workflow.Context
   alias SlackGoGoGo.Workflow.Step
 
   describe "types/0" do
-    test "lists all eleven built-in step types" do
+    test "lists all twelve built-in step types" do
       assert Step.types() |> Enum.sort() ==
                [
                  :filter,
@@ -29,7 +30,8 @@ defmodule SlackGoGoGo.Workflow.StepTest do
                  :slack_post_message,
                  :slack_remove_reaction,
                  :slack_reply_in_thread,
-                 :transform
+                 :transform,
+                 :transform_messages
                ]
     end
   end
@@ -49,6 +51,7 @@ defmodule SlackGoGoGo.Workflow.StepTest do
       assert Step.resolve!(:slack_forward_messages) == ForwardMessages
       assert Step.resolve!(:http_request) == HttpRequest
       assert Step.resolve!(:log) == Log
+      assert Step.resolve!(:transform_messages) == TransformMessages
     end
 
     test "raises on an unknown type" do
